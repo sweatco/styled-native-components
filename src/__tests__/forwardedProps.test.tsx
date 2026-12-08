@@ -53,4 +53,13 @@ describe('forwarded props', () => {
     expect(host.type).toBe(renderHostView(<Text />).type)
     expect(Object.keys(host.props)).not.toContain('as')
   })
+
+  test('Should render the as styled component with its host type', () => {
+    const Label = styled.Text`
+      color: red;
+    `
+    const host = renderHostView(<Box as={Label} />)
+
+    expect(host.type).toBe(renderHostView(<Text />).type)
+  })
 })
