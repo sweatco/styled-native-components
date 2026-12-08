@@ -5049,7 +5049,6 @@ __metadata:
   resolution: "@sweatco/styled@workspace:."
   dependencies:
     "@babel/cli": "npm:^7.28.0"
-    "@babel/types": "npm:^7.28.0"
     "@commitlint/config-conventional": "npm:^19.8.1"
     "@evilmartians/lefthook": "npm:^1.12.2"
     "@react-native/babel-preset": "npm:0.88.1"
