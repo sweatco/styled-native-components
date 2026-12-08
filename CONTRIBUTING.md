@@ -40,6 +40,8 @@ To run the example app on iOS:
 yarn example ios
 ```
 
+On the first run, and each time the native dependencies change, install the CocoaPods dependencies before this command. The steps are in the [README of the example app](/example/README.md). Run them in the `example` folder.
+
 Make sure your code passes TypeScript and ESLint. Run the following to verify:
 
 ```sh
