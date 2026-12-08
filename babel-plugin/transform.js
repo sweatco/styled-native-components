@@ -31,6 +31,7 @@ const stringKeys = [
   'direction',
   'display',
   'textDecorationLine',
+  'boxShadow',
   MIXIN,
   RUNTIME,
 ]
