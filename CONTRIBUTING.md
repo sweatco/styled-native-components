@@ -10,6 +10,8 @@ This project is a monorepo managed using [Yarn workspaces](https://yarnpkg.com/f
 
 - The library package in the root directory.
 
+The build tool `react-native-builder-bob` needs Node.js 22.22.2 or a later 22.x version, 24.15.0 or a later 24.x version, or Node.js 26 or later.
+
 To get started with the project, run `yarn` in the root directory to install the required dependencies for each package:
 
 ```sh
