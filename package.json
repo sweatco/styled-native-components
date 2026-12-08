@@ -94,7 +94,7 @@
     "react": "19.3.0",
     "react-native": "^0.88.1",
     "react-native-0.80": "npm:react-native@0.80.2",
-    "react-native-builder-bob": "^0.40.13",
+    "react-native-builder-bob": "^0.44.1",
     "react-test-renderer": "19.3.0",
     "release-it": "^19.0.4",
     "typescript": "~6.0.3"
