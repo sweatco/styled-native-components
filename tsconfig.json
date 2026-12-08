@@ -1,7 +1,9 @@
 {
-    "extends": "@tsconfig/react-native",
+    "extends": "@react-native/typescript-config",
     "compilerOptions": {
-        "baseUrl": "./",
+        // src does not pass the typecheck with the default types of react-native 0.87+.
+        // The react-native team plans to remove the legacy types after 0.88, so change the src types before the next upgrade.
+        "customConditions": ["react-native", "react-native-legacy-deep-imports"],
         "paths": {
           "@sweatco/styled": ["./index"],
           "@sweatco/styled/native": ["./native"],
@@ -10,6 +12,6 @@
         "noUnusedLocals": true,
         "noUnusedParameters": true,
         "noImplicitAny": true,
-        "types": [ "node", "react-native", "jest" ]
+        "types": [ "node", "jest" ]
     }
 }
