@@ -76,7 +76,7 @@ export interface Meta {
   displayName?: string
   /**
    * Needed for the correct identification of the source in React DevTools.
-   * For more info see {@link injectReciverPathToStack}
+   * For more info see {@link stripRenderFrame}
    */
   reciverFrames?: () => Error
   /**
