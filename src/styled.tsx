@@ -78,34 +78,38 @@ export function createStyled<Theme extends AnyTheme>() {
       const testID = meta?.testID ?? attrs.find((attr: any): attr is { testID: string } => attr.testID)?.testID
 
       // Component
-      type ThemedProps = Themed<UnknownProps, Theme>
-      const StyledComponent = React.forwardRef<unknown, PropsWithChildren<ThemedProps & AnyStyleProps & AsComponentProps>>(
+      const StyledComponent = React.forwardRef<
+        unknown,
+        PropsWithChildren<UnknownProps & AnyStyleProps & AsComponentProps>
+      >(
         (props, ref) => {
           try {
             const theme = useContext(ThemeContext)
-            let propsForElement: ThemedProps = Object.assign({}, props, { theme, ref })
+            let resolvedProps: Themed<UnknownProps, Theme> = Object.assign({}, props, { theme, ref })
             let style: StyleProp<UnknownStyles> = fixedStyle
 
             if (testID && props.testID === undefined) {
-              propsForElement.testID = testID
+              resolvedProps.testID = testID
             }
 
             if (attrs.length > 0) {
-              propsForElement = buildPropsFromAttrs(propsForElement, attrs)
+              resolvedProps = buildPropsFromAttrs(resolvedProps, attrs)
             }
             if (hasDynamicStyles) {
-              style = buildDynamicStyles(propsForElement, initialStyles)
+              style = buildDynamicStyles(resolvedProps, initialStyles)
             }
 
             const styleFromProps = props.style
             if (styleFromProps) {
               style = ([style] as Array<StyleProp<UnknownStyles>>).concat(styleFromProps)
             }
-            propsForElement.style = style
-            propsForElement.theme = props.theme as Theme
+            resolvedProps.style = style
 
-            const CastedComponent = (propsForElement.as ?? origin) as AnyComponent
-            return createElement(CastedComponent, propsForElement)
+            const { as: asComponent, theme: _theme, ...elementProps } = resolvedProps
+            if (props.theme !== undefined) {
+              elementProps.theme = props.theme
+            }
+            return createElement((asComponent ?? origin) as AnyComponent, elementProps)
           } catch (error: unknown) {
             injectReciverPathToStack(error, meta?.reciverFrames)
             throw error
