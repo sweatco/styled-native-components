@@ -52,18 +52,20 @@ const isStyled = (node) => isStyledCallExpression(node) || isStyledMemberExpress
 
 module.exports = function plugin(babel, config) {
   const { types: t } = babel
-  let hasStyledImport = false
   const styledImports = ['@sweatco/styled'].concat(config.imports ?? [])
   return {
     visitor: {
       ImportDeclaration: {
-        enter({
-          node: {
-            source: { value: path },
+        enter(
+          {
+            node: {
+              source: { value: path },
+            },
           },
-        }) {
+          state
+        ) {
           if (styledImports.includes(path)) {
-            hasStyledImport = true
+            state.hasStyledImport = true
           }
         },
       },
@@ -71,7 +73,7 @@ module.exports = function plugin(babel, config) {
         const {
           node: { tag },
         } = path
-        if (!hasStyledImport || !isStyled(tag)) {
+        if (!state.hasStyledImport || !isStyled(tag)) {
           return
         }
         const identifier = isCSSCallExpression(tag) ? CSS : STYLED
