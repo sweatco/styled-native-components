@@ -22,7 +22,7 @@ import { substitute, runtime, mixin } from './parsers'
 import { createTheme } from './theme'
 import { buildDynamicStyles } from './buildDynamicStyles'
 import { isFunction, isStyledComponent } from './utils'
-import { injectReciverPathToStack } from './reactDevToolHacks'
+import { stripRenderFrame } from './reactDevToolHacks'
 import { getStyledDisplayName } from './getStyledDisplayName'
 
 const methods = {
@@ -83,36 +83,34 @@ export function createStyled<Theme extends AnyTheme>() {
       type ThemedProps = Themed<UnknownProps, Theme>
       const StyledComponent = React.forwardRef<unknown, PropsWithChildren<ThemedProps & AnyStyleProps & AsComponentProps>>(
         (props, ref) => {
-          try {
-            const theme = useContext(ThemeContext)
-            let propsForElement: ThemedProps = Object.assign({}, props, { theme, ref })
-            let style: StyleProp<UnknownStyles> = fixedStyle
-
-            if (testID && props.testID === undefined) {
-              propsForElement.testID = testID
-            }
-
-            if (attrs.length > 0) {
-              propsForElement = buildPropsFromAttrs(propsForElement, attrs)
-            }
-            if (hasDynamicStyles) {
-              style = buildDynamicStyles(propsForElement, initialStyles)
-            }
-
-            const styleFromProps = props.style
-            if (styleFromProps) {
-              style = ([style] as Array<StyleProp<UnknownStyles>>).concat(styleFromProps)
-            }
-            propsForElement.style = style
-            propsForElement.theme = props.theme as Theme
-
-            const { as, theme: callerTheme, ...elementProps } = propsForElement
-            const CastedComponent = (as ?? origin) as AnyComponent
-            return createElement(CastedComponent, callerTheme === undefined ? elementProps : { ...elementProps, theme: callerTheme })
-          } catch (error: unknown) {
-            injectReciverPathToStack(error, meta?.reciverFrames)
-            throw error
+          if (props === undefined && meta?.reciverFrames) {
+            throw stripRenderFrame(meta.reciverFrames())
           }
+          const theme = useContext(ThemeContext)
+          let propsForElement: ThemedProps = Object.assign({}, props, { theme, ref })
+          let style: StyleProp<UnknownStyles> = fixedStyle
+
+          if (testID && props.testID === undefined) {
+            propsForElement.testID = testID
+          }
+
+          if (attrs.length > 0) {
+            propsForElement = buildPropsFromAttrs(propsForElement, attrs)
+          }
+          if (hasDynamicStyles) {
+            style = buildDynamicStyles(propsForElement, initialStyles)
+          }
+
+          const styleFromProps = props.style
+          if (styleFromProps) {
+            style = ([style] as Array<StyleProp<UnknownStyles>>).concat(styleFromProps)
+          }
+          propsForElement.style = style
+          propsForElement.theme = props.theme as Theme
+
+          const { as, theme: callerTheme, ...elementProps } = propsForElement
+          const CastedComponent = (as ?? origin) as AnyComponent
+          return createElement(CastedComponent, callerTheme === undefined ? elementProps : { ...elementProps, theme: callerTheme })
         }
       ) as StyledComponent
 
