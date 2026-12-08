@@ -1,0 +1,10 @@
+{
+  "extends": "@react-native/typescript-config",
+  "compilerOptions": {
+    "types": [],
+    "paths": {
+      "react-native": ["../../node_modules/react-native-0.80"]
+    }
+  },
+  "files": ["refs.tsx"]
+}
