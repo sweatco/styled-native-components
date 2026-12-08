@@ -1,20 +1,12 @@
-import React, { act } from 'react'
-import { create, ReactTestRenderer, ReactTestRendererJSON } from 'react-test-renderer'
+import React from 'react'
 import { createStyled } from '../styled'
+import { renderHostView } from './render'
 
 const { styled } = createStyled()
 
 const Box = styled.View`
   padding: 5px;
 `
-
-function renderHostView(element: React.ReactElement) {
-  let renderer!: ReactTestRenderer
-  act(() => {
-    renderer = create(element)
-  })
-  return renderer.toJSON() as ReactTestRendererJSON
-}
 
 describe('testID', () => {
   test('Should pass the testID from the babel plugin to the host view', () => {
