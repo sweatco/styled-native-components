@@ -70,6 +70,8 @@ export function createStyled<Theme extends AnyTheme>() {
       const fixedStyle = hasDynamicStyles ? undefined : initialStyles
       const origin = isStyledComponent(Component) ? Component.origin : Component
 
+      const testID = meta?.testID ?? attrs.find((attr: any): attr is { testID: string } => attr.testID)?.testID
+
       // Component
       type ThemedProps = Themed<UnknownProps, Theme>
       const StyledComponent = React.forwardRef<unknown, PropsWithChildren<ThemedProps & AnyStyleProps & AsComponentProps>>(
@@ -78,6 +80,10 @@ export function createStyled<Theme extends AnyTheme>() {
             const theme = useContext(ThemeContext)
             let propsForElement: ThemedProps = Object.assign({}, props, { theme, ref })
             let style: StyleProp<UnknownStyles> = fixedStyle
+
+            if (testID && props.testID === undefined) {
+              propsForElement.testID = testID
+            }
 
             if (attrs.length > 0) {
               propsForElement = buildPropsFromAttrs(propsForElement, attrs)
@@ -103,7 +109,6 @@ export function createStyled<Theme extends AnyTheme>() {
       ) as StyledComponent
 
       let displayName = meta?.displayName ?? getStyledDisplayName(Component)
-      let testID = meta?.testID ?? attrs.find((attr: any): attr is { testID: string } => attr.testID)?.testID
       if (process.env.NODE_ENV !== 'production' && !displayName.startsWith('TestID') && testID) {
         displayName = `TestID(${displayName})`
       }
@@ -113,12 +118,6 @@ export function createStyled<Theme extends AnyTheme>() {
       StyledComponent.styles = initialStyles
       StyledComponent.attrs = attrs
       StyledComponent.origin = origin
-      if (testID) {
-        // @ts-expect-error
-        StyledComponent.defaultProps = {
-          testID: testID,
-        }
-      }
       return StyledComponent
     }
     const attrs = (styled: typeof innerStyled) => (attrsOrAttrsFn: InnerAttrs) => {
