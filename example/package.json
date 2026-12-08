@@ -29,7 +29,7 @@
     "@react-native/metro-config": "0.88.1",
     "@react-native/typescript-config": "0.88.1",
     "eslint-plugin-ft-flow": "^3.0.11",
-    "react-native-builder-bob": "^0.40.13",
+    "react-native-builder-bob": "^0.44.1",
     "react-test-renderer": "19.3.0"
   },
   "engines": {
