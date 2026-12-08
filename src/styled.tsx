@@ -1,28 +1,5 @@
 import React, { PropsWithChildren, createElement, useContext } from 'react'
-import {
-  ActivityIndicator,
-  Button,
-  DrawerLayoutAndroid,
-  FlatList,
-  Image,
-  ImageBackground,
-  KeyboardAvoidingView,
-  Modal,
-  Pressable,
-  RefreshControl,
-  SafeAreaView,
-  ScrollView,
-  SectionList,
-  StyleProp,
-  Switch,
-  Text,
-  TextInput,
-  TouchableHighlight,
-  TouchableOpacity,
-  TouchableWithoutFeedback,
-  View,
-  VirtualizedList,
-} from 'react-native'
+import type { StyleProp } from 'react-native'
 import {
   AnyComponent,
   AnyTheme,
@@ -52,6 +29,34 @@ const methods = {
   substitute,
   runtime,
   mixin,
+}
+
+const shortcutNames = [
+  'ActivityIndicator',
+  'Button',
+  'DrawerLayoutAndroid',
+  'FlatList',
+  'Image',
+  'ImageBackground',
+  'KeyboardAvoidingView',
+  'Modal',
+  'Pressable',
+  'RefreshControl',
+  'SafeAreaView',
+  'ScrollView',
+  'SectionList',
+  'Switch',
+  'Text',
+  'TextInput',
+  'TouchableHighlight',
+  'TouchableOpacity',
+  'TouchableWithoutFeedback',
+  'View',
+  'VirtualizedList',
+] as const
+
+type Shortcuts<Theme extends AnyTheme> = {
+  [K in (typeof shortcutNames)[number]]: Styled<(typeof import('react-native'))[K], Theme>
 }
 
 export function createStyled<Theme extends AnyTheme>() {
@@ -139,27 +144,19 @@ export function createStyled<Theme extends AnyTheme>() {
     return innerStyled as unknown as Styled<C, Theme>
   }
 
-  styled.ActivityIndicator = styled(ActivityIndicator)
-  styled.Button = styled(Button)
-  styled.DrawerLayoutAndroid = styled(DrawerLayoutAndroid)
-  styled.FlatList = styled(FlatList)
-  styled.Image = styled(Image)
-  styled.KeyboardAvoidingView = styled(KeyboardAvoidingView)
-  styled.Modal = styled(Modal)
-  styled.Pressable = styled(Pressable)
-  styled.RefreshControl = styled(RefreshControl)
-  styled.SafeAreaView = styled(SafeAreaView)
-  styled.ScrollView = styled(ScrollView)
-  styled.SectionList = styled(SectionList)
-  styled.Switch = styled(Switch)
-  styled.Text = styled(Text)
-  styled.TextInput = styled(TextInput)
-  styled.TouchableHighlight = styled(TouchableHighlight)
-  styled.TouchableOpacity = styled(TouchableOpacity)
-  styled.VirtualizedList = styled(VirtualizedList)
-  styled.View = styled(View)
-  styled.TouchableWithoutFeedback = styled(TouchableWithoutFeedback)
-  styled.ImageBackground = styled(ImageBackground)
+  // A read of a react-native export loads its module and can log a deprecation warning, so read it on the first use of
+  // the shortcut. Use require: with experimentalImportSupport, Metro reads every named import when this module loads.
+  for (const name of shortcutNames) {
+    Object.defineProperty(styled, name, {
+      configurable: true,
+      enumerable: true,
+      get() {
+        const value = styled(require('react-native')[name])
+        Object.defineProperty(styled, name, { value, writable: true })
+        return value
+      },
+    })
+  }
 
   function css<Props extends object = BaseObject>(
     _styles: Styles<Themed<Props, Theme>>,
@@ -176,5 +173,5 @@ export function createStyled<Theme extends AnyTheme>() {
     css[method] = methods[method]
   }
 
-  return { styled, ThemeProvider, ThemeContext, css }
+  return { styled: styled as typeof styled & Shortcuts<Theme>, ThemeProvider, ThemeContext, css }
 }
