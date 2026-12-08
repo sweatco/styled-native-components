@@ -1,4 +1,3 @@
-const { isCallExpression, isIdentifier, isMemberExpression, isVariableDeclarator, isObjectProperty, file } = require('@babel/types')
 const postcss = require('postcss')
 const Path = require('path')
 const { transform } = require('./transform')
@@ -12,35 +11,35 @@ function kebabToCamel(str) {
   return str.replace(/-./g, (match) => match.charAt(1).toUpperCase())
 }
 
-const isCSSCallExpression = (node) => isIdentifier(node) && node.name === CSS
-const isStyledCallExpression = (node) => {
-  if (!isCallExpression(node)) {
+const isCSSCallExpression = (t, node) => t.isIdentifier(node) && node.name === CSS
+const isStyledCallExpression = (t, node) => {
+  if (!t.isCallExpression(node)) {
     return false
   }
-  if (isMemberExpression(node.callee)) {
-    if (isMemberExpression(node.callee.object)) {
+  if (t.isMemberExpression(node.callee)) {
+    if (t.isMemberExpression(node.callee.object)) {
       // styled.View.attrs(...)`...`
       return node.callee.object.object.name === STYLED
     }
-    if (isCallExpression(node.callee.object)) {
+    if (t.isCallExpression(node.callee.object)) {
       // styled(View).attrs(...)`...`
       return node.callee.object.callee.name === STYLED
     }
     return node.callee.object.name === STYLED
   }
 
-  if (isIdentifier(node.callee)) {
+  if (t.isIdentifier(node.callee)) {
     // styled(View)`...`
     return node.callee.name === STYLED
   }
 
   return false
 }
-const isStyledMemberExpression = (node) => {
-  if (!isMemberExpression(node)) {
+const isStyledMemberExpression = (t, node) => {
+  if (!t.isMemberExpression(node)) {
     return false
   }
-  if (isIdentifier(node.object)) {
+  if (t.isIdentifier(node.object)) {
     // styled.View`...`
     return node.object.name === STYLED
   }
@@ -48,7 +47,8 @@ const isStyledMemberExpression = (node) => {
   return false
 }
 
-const isStyled = (node) => isStyledCallExpression(node) || isStyledMemberExpression(node) || isCSSCallExpression(node)
+const isStyled = (t, node) =>
+  isStyledCallExpression(t, node) || isStyledMemberExpression(t, node) || isCSSCallExpression(t, node)
 
 module.exports = function plugin(babel, config) {
   const { types: t } = babel
@@ -73,17 +73,17 @@ module.exports = function plugin(babel, config) {
         const {
           node: { tag },
         } = path
-        if (!state.hasStyledImport || !isStyled(tag)) {
+        if (!state.hasStyledImport || !isStyled(t, tag)) {
           return
         }
-        const identifier = isCSSCallExpression(tag) ? CSS : STYLED
+        const identifier = isCSSCallExpression(t, tag) ? CSS : STYLED
         const css = path.get('quasi').node
         const { cssText, substitutionMap } = extractSubstitutionMap(css)
         const styles = parseCss(cssText, substitutionMap)
         const buildCss = buildCssObject(identifier, t, substitutionMap)
         let tagExpression = tag
 
-        if (!isCSSCallExpression(tag)) {
+        if (!isCSSCallExpression(t, tag)) {
           const origin = (
             tag?.property?.name ?? // styled.View`...`
             tag?.arguments?.[0]?.name ?? // styled(View)`...`
@@ -331,11 +331,11 @@ function createMeta(t, path, state, config, origin) {
 function getComponentName(t, path, state) {
   const parentNode = path?.parentPath?.node
 
-  if (isVariableDeclarator(parentNode)) {
+  if (t.isVariableDeclarator(parentNode)) {
     return parentNode.id.name
   }
 
-  if (isObjectProperty(parentNode)) {
+  if (t.isObjectProperty(parentNode)) {
     return parentNode.key.name
   }
 
