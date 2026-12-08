@@ -59,6 +59,11 @@ type Shortcuts<Theme extends AnyTheme> = {
   [K in (typeof shortcutNames)[number]]: Styled<(typeof import('react-native'))[K], Theme>
 }
 
+// An interface, so tsc writes it by name in the .d.ts. Without its export, the build fails with TS4023.
+export interface StyledFactory<Theme extends AnyTheme> extends Shortcuts<Theme> {
+  <C extends AnyComponent>(Component: C): Styled<C, Theme>
+}
+
 export function createStyled<Theme extends AnyTheme>() {
   const { ThemeContext, ThemeProvider } = createTheme<Theme>()
 
@@ -177,5 +182,9 @@ export function createStyled<Theme extends AnyTheme>() {
     css[method] = methods[method]
   }
 
-  return { styled: styled as typeof styled & Shortcuts<Theme>, ThemeProvider, ThemeContext, css }
+  // Keep the type annotation. Without it, tsc infers the type of styled and can expand it in the .d.ts of src/index.ts,
+  // with the react-native types of the build and not of the app. The build still passes. The annotation also checks
+  // styled against the call signature of StyledFactory.
+  const styledFactory: StyledFactory<Theme> = styled as typeof styled & Shortcuts<Theme>
+  return { styled: styledFactory, ThemeProvider, ThemeContext, css }
 }
