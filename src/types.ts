@@ -75,11 +75,6 @@ export interface Meta {
    */
   displayName?: string
   /**
-   * Needed for the correct identification of the source in React DevTools.
-   * For more info see {@link stripRenderFrame}
-   */
-  reciverFrames?: () => Error
-  /**
    * Test ID generated for the component.
    */
   testID?: string
