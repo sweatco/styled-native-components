@@ -55,7 +55,9 @@ const shortcutNames = [
   'VirtualizedList',
 ] as const
 
-type Shortcuts<Theme extends AnyTheme> = {
+// src/index.ts infers the type of styled, and its .d.ts can name Shortcuts only if this module exports it. Otherwise
+// tsc expands the alias and writes the props from the react-native types of the build, not of the app.
+export type Shortcuts<Theme extends AnyTheme> = {
   [K in (typeof shortcutNames)[number]]: Styled<(typeof import('react-native'))[K], Theme>
 }
 

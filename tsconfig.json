@@ -13,5 +13,6 @@
         "noUnusedParameters": true,
         "noImplicitAny": true,
         "types": [ "node", "jest" ]
-    }
+    },
+    "exclude": ["**/Pods/**", "type-tests"]
 }
