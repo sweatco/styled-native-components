@@ -87,23 +87,23 @@
     "@types/react": "^19.3.0",
     "@types/react-test-renderer": "^19.3.0",
     "commitlint": "^19.8.1",
-    "eslint": "8.51.0",
-    "eslint-plugin-ft-flow": "^3.0.11",
+    "eslint": "^9.39.5",
     "jest": "^30.0.5",
     "prettier": "^3.6.2",
     "react": "19.3.0",
     "react-native": "^0.88.1",
     "react-native-0.80": "npm:react-native@0.80.2",
-    "react-native-builder-bob": "^0.40.13",
+    "react-native-builder-bob": "^0.44.1",
     "react-test-renderer": "19.3.0",
     "release-it": "^19.0.4",
-    "typescript": "^5.9.2"
+    "typescript": "~6.0.3"
   },
   "peerDependencies": {
     "react": ">=18.2.0",
     "react-native": ">=0.73.0"
   },
   "resolutions": {
+    "@react-native/eslint-config/eslint-plugin-ft-flow": "^3.0.11",
     "braces": "^3.0.3"
   },
   "packageManager": "yarn@4.1.1",
