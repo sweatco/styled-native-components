@@ -22,7 +22,6 @@ import { substitute, runtime, mixin } from './parsers'
 import { createTheme } from './theme'
 import { buildDynamicStyles } from './buildDynamicStyles'
 import { isFunction, isStyledComponent } from './utils'
-import { stripRenderFrame } from './reactDevToolHacks'
 import { getStyledDisplayName } from './getStyledDisplayName'
 
 const methods = {
@@ -83,9 +82,6 @@ export function createStyled<Theme extends AnyTheme>() {
       type ThemedProps = Themed<UnknownProps, Theme>
       const StyledComponent = React.forwardRef<unknown, PropsWithChildren<ThemedProps & AnyStyleProps & AsComponentProps>>(
         (props, ref) => {
-          if (props === undefined && meta?.reciverFrames) {
-            throw stripRenderFrame(meta.reciverFrames())
-          }
           const theme = useContext(ThemeContext)
           let propsForElement: ThemedProps = Object.assign({}, props, { theme, ref })
           let style: StyleProp<UnknownStyles> = fixedStyle
