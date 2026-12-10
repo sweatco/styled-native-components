@@ -5595,8 +5595,8 @@ __metadata:
     release-it: "npm:^19.0.4"
     typescript: "npm:~6.0.3"
   peerDependencies:
-    react: ">=18.2.0"
-    react-native: ">=0.73.0"
+    react: ">=19.1.0"
+    react-native: ">=0.80.0"
   languageName: unknown
   linkType: soft
 

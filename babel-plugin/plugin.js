@@ -305,14 +305,6 @@ function createMeta(t, path, state, config, origin) {
   if (isTestable) {
     displayName = `TestID(${displayName})`
   }
-  const reciverFrames = t.arrowFunctionExpression(
-    [], // No parameters
-    t.newExpression(
-      t.identifier('Error'), // new Error
-      [] // No arguments passed to Error
-    )
-  )
-
   let testID = null
   if (isTestable && componentName) {
     const filename = Path.basename(state.file.opts.filename).split('.')[0]
@@ -322,7 +314,6 @@ function createMeta(t, path, state, config, origin) {
   const meta = [
     t.objectProperty(t.identifier('displayName'), t.stringLiteral(displayName)),
     testID && t.objectProperty(t.identifier('testID'), t.stringLiteral(testID)),
-    t.objectProperty(t.identifier('reciverFrames'), reciverFrames),
   ].filter(Boolean)
 
   return t.objectExpression(meta)
