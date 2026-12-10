@@ -23,4 +23,10 @@ describe('displayName', () => {
     expect(Containers.Button1.displayName).toBe('Styled(Button1)')
     expect(Containers.Button2.displayName).toBe('Styled(Button2)')
   })
+
+  test('Should fall back to Styled for an unnamed component', () => {
+    const { styled } = createStyled()
+
+    expect(styled(TouchableOpacity)``.displayName).toBe('Styled(Styled)')
+  })
 })

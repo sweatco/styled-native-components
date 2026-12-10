@@ -291,8 +291,7 @@ function buildCssObject(identifier, t, substitutions) {
 }
 
 function createMeta(t, path, state, config, origin) {
-  const isProduction = process.env.NODE_ENV === 'production'
-  if (!config.testIDs?.length || isProduction) {
+  if (process.env.NODE_ENV === 'production') {
     return null
   }
 
@@ -300,7 +299,7 @@ function createMeta(t, path, state, config, origin) {
   const isTestable = testIDs.includes(origin)
 
   const componentName = getComponentName(t, path, state)
-  let displayName = getDisplayName(`${componentName}`)
+  let displayName = getDisplayName(componentName)
   if (isTestable) {
     displayName = `TestID(${displayName})`
   }
@@ -319,9 +318,9 @@ function createMeta(t, path, state, config, origin) {
   }
 
   const meta = [
-    !isProduction && t.objectProperty(t.identifier('displayName'), t.stringLiteral(displayName)),
+    t.objectProperty(t.identifier('displayName'), t.stringLiteral(displayName)),
     testID && t.objectProperty(t.identifier('testID'), t.stringLiteral(testID)),
-    !isProduction && t.objectProperty(t.identifier('reciverFrames'), reciverFrames),
+    t.objectProperty(t.identifier('reciverFrames'), reciverFrames),
   ].filter(Boolean)
 
   return t.objectExpression(meta)
