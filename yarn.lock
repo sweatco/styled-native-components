@@ -5060,6 +5060,7 @@ __metadata:
     "@types/jest": "npm:^30.0.0"
     "@types/node": "npm:^24.2.1"
     "@types/react": "npm:^19.3.0"
+    "@types/react-test-renderer": "npm:^19.3.0"
     commitlint: "npm:^19.8.1"
     css-to-react-native: "npm:^3.2.0"
     eslint: "npm:8.51.0"
@@ -5070,6 +5071,7 @@ __metadata:
     react: "npm:19.3.0"
     react-native: "npm:^0.88.1"
     react-native-builder-bob: "npm:^0.40.13"
+    react-test-renderer: "npm:19.3.0"
     release-it: "npm:^19.0.4"
     typescript: "npm:^5.9.2"
   peerDependencies:
@@ -5229,7 +5231,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/react@npm:^19.3.0":
+"@types/react-test-renderer@npm:^19.3.0":
+  version: 19.3.1
+  resolution: "@types/react-test-renderer@npm:19.3.1"
+  dependencies:
+    "@types/react": "npm:*"
+  checksum: 10c0/330305cd5dbefa21233a04e432d06b6d3b8ba6bad83a3e9773eba8b1731d6c9b7bdc634999d590d042e5ca7f3543e04921b963d392fbda2bbd1ba2655851dfa0
+  languageName: node
+  linkType: hard
+
+"@types/react@npm:*, @types/react@npm:^19.3.0":
   version: 19.3.3
   resolution: "@types/react@npm:19.3.3"
   dependencies:
