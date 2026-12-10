@@ -20,4 +20,10 @@ describe('babel plugin', () => {
     expect(transform(libraryFile, plugins)).toMatch(/\(\{\s*color: "red"\s*\}\)/)
     expect(transform(styledComponentsFile, plugins)).toBe(transform(styledComponentsFile, []))
   })
+
+  test('transforms a file that imports @sweatco/styled/native', () => {
+    const nativeFile = ["import styled from '@sweatco/styled/native'", 'const Box = styled.View`color: red;`'].join('\n')
+
+    expect(transform(nativeFile, [createPlugin])).toMatch(/\(\{\s*color: "red"\s*\}\)/)
+  })
 })
