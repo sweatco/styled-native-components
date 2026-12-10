@@ -52,7 +52,7 @@ const isStyled = (t, node) =>
 
 module.exports = function plugin(babel, config) {
   const { types: t } = babel
-  const styledImports = ['@sweatco/styled'].concat(config.imports ?? [])
+  const styledImports = ['@sweatco/styled', '@sweatco/styled/native'].concat(config.imports ?? [])
   return {
     visitor: {
       ImportDeclaration: {
