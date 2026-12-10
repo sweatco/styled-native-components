@@ -104,8 +104,9 @@ export function createStyled<Theme extends AnyTheme>() {
             propsForElement.style = style
             propsForElement.theme = props.theme as Theme
 
-            const CastedComponent = (propsForElement.as ?? origin) as AnyComponent
-            return createElement(CastedComponent, propsForElement)
+            const { as, theme: callerTheme, ...elementProps } = propsForElement
+            const CastedComponent = (as ?? origin) as AnyComponent
+            return createElement(CastedComponent, callerTheme === undefined ? elementProps : { ...elementProps, theme: callerTheme })
           } catch (error: unknown) {
             injectReciverPathToStack(error, meta?.reciverFrames)
             throw error
