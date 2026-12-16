@@ -50,40 +50,39 @@ const isStyledMemberExpression = (t, node) => {
 const isStyled = (t, node) =>
   isStyledCallExpression(t, node) || isStyledMemberExpression(t, node) || isCSSCallExpression(t, node)
 
+// Flow removes these imports in its own ImportDeclaration visitor, which may run after this scan.
+const isTypeKind = (kind) => kind === 'type' || kind === 'typeof'
+const isTypeImport = (node) =>
+  isTypeKind(node.importKind) ||
+  (node.specifiers.length > 0 && node.specifiers.every((specifier) => isTypeKind(specifier.importKind)))
+
 module.exports = function plugin(babel, config) {
   const { types: t } = babel
   const styledImports = ['@sweatco/styled', '@sweatco/styled/native'].concat(config.imports ?? [])
   return {
     visitor: {
-      ImportDeclaration: {
-        enter(
-          {
-            node: {
-              source: { value: path },
-            },
-          },
-          state
-        ) {
-          if (styledImports.includes(path)) {
-            state.hasStyledImport = true
-          }
-        },
-      },
       TaggedTemplateExpression(path, state) {
         const {
           node: { tag },
         } = path
-        if (!state.hasStyledImport || !isStyled(t, tag)) {
+        if (!isStyled(t, tag)) {
           return
         }
-        const identifier = isCSSCallExpression(t, tag) ? CSS : STYLED
+        state.hasStyledImport ??= path.scope.getProgramParent().path.node.body.some(
+          (node) => t.isImportDeclaration(node) && !isTypeImport(node) && styledImports.includes(node.source.value)
+        )
+        if (!state.hasStyledImport) {
+          return
+        }
+        const isCSS = isCSSCallExpression(t, tag)
+        const identifier = isCSS ? CSS : STYLED
         const css = path.get('quasi').node
         const { cssText, substitutionMap } = extractSubstitutionMap(css)
         const styles = parseCss(cssText, substitutionMap)
         const buildCss = buildCssObject(identifier, t, substitutionMap)
         let tagExpression = tag
 
-        if (!isCSSCallExpression(t, tag)) {
+        if (!isCSS) {
           const origin = (
             tag?.property?.name ?? // styled.View`...`
             tag?.arguments?.[0]?.name ?? // styled(View)`...`
