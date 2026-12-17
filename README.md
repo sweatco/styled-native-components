@@ -56,6 +56,16 @@ const Component = () => {
 }
 ```
 
+## Box shadow
+
+The library changes `box-shadow` into the React Native `boxShadow` prop. It does not change the value. Write the value in the React Native syntax. You can use `inset`, a spread length and a list of shadows with commas between them. Write the value on one line. A value on more than one line fails the build. The `boxShadow` prop needs React Native 0.76 or later with the New Architecture.
+
+```ts
+const Card = styled.View`
+  box-shadow: inset 0 0 0 1px red, 0 2px 4px rgba(0, 0, 0, 0.5);
+`
+```
+
 
 ## Under the Hood
 
